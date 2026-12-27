@@ -73,10 +73,17 @@ jobs:
 
       - name: Pub get + Test + Build
         working-directory: mobile_app
+        env:
+          SCHOOL_HOST: ${{ vars.SCHOOL_HOST }}
         run: |
           flutter pub get
           flutter test
-          flutter build apk --release
+          ARGS=""
+          if [ -n "$SCHOOL_HOST" ]; then
+            ARGS="--dart-define=SCHOOL_HOST=$SCHOOL_HOST"
+            echo "دامنهٔ مدرسه داخل APK جاسازی می‌شود: $SCHOOL_HOST"
+          fi
+          flutter build apk --release $ARGS
 
       - name: Collect APK
         run: |
@@ -117,6 +124,20 @@ jobs:
         run: |
           $exe = Get-ChildItem out/single/SchoolExam.exe
           if (-not $exe -or $exe.Length -lt 10MB) { throw "EXE تک‌فایل نامعتبر است" }
+
+      - name: Write school tunnel preset (from secrets — optional)
+        shell: pwsh
+        env:
+          PANEL_TUNNEL_HOST: ${{ secrets.PANEL_TUNNEL_HOST }}
+          PANEL_TUNNEL_TOKEN: ${{ secrets.PANEL_TUNNEL_TOKEN }}
+        run: |
+          if ($env:PANEL_TUNNEL_HOST -and $env:PANEL_TUNNEL_TOKEN) {
+            $json = "{`"TunnelHost`":`"$($env:PANEL_TUNNEL_HOST)`",`"TunnelToken`":`"$($env:PANEL_TUNNEL_TOKEN)`",`"TunnelAutoStart`":true}"
+            Set-Content -Path "scripts/installer/SchoolExam.Settings.json" -Value $json -Encoding utf8
+            Write-Host "بستهٔ تنظیمات مدرسه برای نصاب ساخته شد (host: $($env:PANEL_TUNNEL_HOST))"
+          } else {
+            Write-Host "Secrets مربوط به تنظیمات تونل ست نشده — نصاب بدون پیش‌فرض ساخته می‌شود"
+          }
 
       - name: Install Inno Setup + build installer
         shell: pwsh

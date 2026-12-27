@@ -84,8 +84,13 @@ public partial class SettingsViewModel : ObservableObject
         TunnelBusy = true;
         try
         {
+            // v1.3.1: کل فرمان کانکتور را هم می‌پذیرد — توکن خودکار جدا می‌شود
+            var rawToken = string.IsNullOrWhiteSpace(TunnelTokenBox) ? null : TunnelTokenBox.Trim();
+            var token = TunnelInputParser.ExtractToken(rawToken);
+            if (token is not null && rawToken is not null && token != rawToken)
+                TunnelTokenInfo = "توکن از فرمان کانکتور استخراج شد ✓";
             var t = await _api.UpdateTunnelSettingsAsync(
-                string.IsNullOrWhiteSpace(TunnelTokenBox) ? null : TunnelTokenBox.Trim(),
+                token,
                 string.IsNullOrWhiteSpace(TunnelHostBox) ? null : TunnelHostBox.Trim(),
                 TunnelAutoStart);
             TunnelTokenInfo = t.HasToken ? $"توکن ذخیره‌شده: {t.TokenMasked}" : "توکن ذخیره نشده";

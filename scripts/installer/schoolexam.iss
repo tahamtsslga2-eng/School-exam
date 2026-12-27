@@ -1,10 +1,12 @@
 ; =====================================================================
 ; SchoolExamSystem — Installer (Inno Setup)
-; ساخت در CI:  ISCC /DAppVersion=1.1.1 schoolexam.iss
+; ساخت در CI:  ISCC /DAppVersion=1.3.1 schoolexam.iss
 ; از نسخهٔ 1.1.1 دیتابیس و فایل‌ها در %LocalAppData%\SchoolExamSystem\data
 ; (کاربر جاری) نگهداری می‌شوند — همیشه قابل نوشتن، حتی بدون دسترسی مدیریتی.
 ; دیتای نسخه‌های قدیمی در %ProgramData%\SchoolExamSystem به‌صورت خودکار
 ; در اولین اجرا کپی می‌شود. هنگام ارتقا دست‌نخورده می‌ماند.
+; v1.3.1: اگر SchoolExam.Settings.json کنار اسکریپت باشد، داخل نصاب می‌رود
+; (دامنه/توکن/شروع‌خودکار مدرسه — پنل در اولین اجرا بدون تایپ تنظیم می‌شود).
 ; =====================================================================
 
 #ifndef AppVersion
@@ -47,6 +49,8 @@ farsi.RunAfterInstall=
 [Files]
 ; خروجی dotnet publish (self-contained) — شامل همه DLLهای فریم‌ورک
 Source: "..\..\out\app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; v1.3.1: بستهٔ تنظیمات مدرسه (در CI از Secrets ساخته می‌شود) — اگر ساخته نشده باشد، نصاب بدون آن ادامه می‌دهد
+Source: "SchoolExam.Settings.json"; DestDir: "{app}"; Flags: skipifsourcedoesntexist ignoreversion
 
 [Icons]
 Name: "{group}\{#MyAppNameFa}"; Filename: "{app}\{#MyAppExe}"

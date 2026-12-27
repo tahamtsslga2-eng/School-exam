@@ -65,6 +65,9 @@ public partial class App : Application
     {
         try
         {
+            // v1.3.1: بستهٔ تنظیمات مدرسه (SchoolExam.Settings.json کنار EXE) — اگر هست، ثبت می‌شود
+            await SeedFromStartupSettingsAsync();
+
             using var scope = _serverHost!.Services.CreateScope();
             var settings = scope.ServiceProvider.GetRequiredService<SchoolExam.Core.Interfaces.ISettingsService>();
             SchoolExam.Core.Dtos.TunnelSettingsDto t = default!;
@@ -81,6 +84,40 @@ public partial class App : Application
             }
         }
         catch { /* تونل اختیاری است — نباید راه‌اندازی پنل را بشکند */ }
+    }
+
+    // v1.3.1: اگر SchoolExam.Settings.json کنار EXE باشد و معلم هنوز چیزی ذخیره نکرده باشد،
+    // دامنه/توکن/شروع‌خودکار از آن فایل ثبت می‌شود تا پنل بدون هیچ تایپی تونل داشته باشد.
+    private async Task SeedFromStartupSettingsAsync()
+    {
+        try
+        {
+            var preset = StartupSettings.TryLoad(AppContext.BaseDirectory);
+            if (preset is null) return;
+
+            string? token = null;
+            SchoolExam.Core.Dtos.TunnelSettingsDto t = default!;
+            using (var scope = _serverHost!.Services.CreateScope())
+            {
+                var settings = scope.ServiceProvider.GetRequiredService<SchoolExam.Core.Interfaces.ISettingsService>();
+                // صبر تا آماده شدن دیتابیس
+                for (var i = 0; i < 60; i++)
+                {
+                    try { t = await settings.GetTunnelSettingsAsync(); break; }
+                    catch { await Task.Delay(500); }
+                }
+                if (t is not { HasToken: true }) // اگر توکن ذخیره نشده، از پیش‌فرض استفاده می‌شود
+                    token = TunnelInputParser.ExtractToken(preset.TunnelToken) ?? preset.TunnelToken?.Trim();
+
+                var host = string.IsNullOrWhiteSpace(t.PublicHost) ? preset.TunnelHost?.Trim() : null;
+                var seeded = token is not null || host is not null;
+                if (!seeded) return; // همه‌چیز از قبل تنظیم شده — فایل بی‌اثر (تنظیم دستی معلم مقدم است)
+                // شروع‌خودکار فقط هنگام اولین ثبت از پیش‌فرض اعمال می‌شود، نه در هر اجرا
+                var auto = preset.TunnelAutoStart ?? (t?.AutoStart ?? false);
+                await settings.UpdateTunnelSettingsAsync(new SchoolExam.Core.Dtos.UpdateTunnelSettingsRequest(token, host, auto));
+            }
+        }
+        catch { /* فایل اختیاری است — خرابی‌اش نباید پنل را بشکند */ }
     }
 
     private static async Task<bool> ConfirmAsync(string title, string message)

@@ -17,9 +17,10 @@ public static class StartupError
                 $"\n\nدیتابیس قابل نوشتن نیست — مسیر داده:\n{dataDir}\n" +
                 "معمولاً بار اول برنامه با Run as administrator اجرا شده و پوشهٔ داده با دسترسی مدیریتی قفل شده است.\n" +
                 "راه‌حل:\n" +
-                "۱) یک‌بار برنامه را با Run as administrator اجرا کنید و ببندید، سپس به‌صورت عادی اجرا کنید.\n" +
-                "۲) یا روی پوشهٔ بالا راست‌کلیک → Properties → تیک ReadOnly را بردارید.\n" +
-                "۳) یا پوشهٔ برنامه را در آنتی‌ویروس استثنا کنید." + log;
+                "۱) فایل SchoolExam-Fix-Server.bat را با Right-click → Run as administrator اجرا کنید (سریع‌ترین راه).\n" +
+                "۲) یا یک‌بار برنامه را با Run as administrator اجرا کنید و ببندید، سپس به‌صورت عادی اجرا کنید.\n" +
+                "۳) یا روی پوشهٔ بالا راست‌کلیک → Properties → تیک ReadOnly را بردارید.\n" +
+                "۴) یا پوشهٔ برنامه را در آنتی‌ویروس استثنا کنید." + log;
 
         // پورت اشغال
         if (ex is System.Net.Sockets.SocketException

@@ -58,7 +58,15 @@ jobs:
 
       - name: Build APK (release)
         working-directory: mobile_app
-        run: flutter build apk --release
+        env:
+          SCHOOL_HOST: ${{ vars.SCHOOL_HOST }}
+        run: |
+          ARGS=""
+          if [ -n "$SCHOOL_HOST" ]; then
+            ARGS="--dart-define=SCHOOL_HOST=$SCHOOL_HOST"
+            echo "دامنهٔ مدرسه داخل APK جاسازی می‌شود: $SCHOOL_HOST"
+          fi
+          flutter build apk --release $ARGS
 
       - name: Rename artifact
         run: |
