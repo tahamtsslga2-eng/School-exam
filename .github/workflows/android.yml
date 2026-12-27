@@ -40,7 +40,7 @@ jobs:
         if: ${{ steps.signcheck.outputs.signed == 'true' }}
         working-directory: mobile_app/android
         run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > release.keystore
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > app/release.keystore
           cat > key.properties << EOF
           storeFile=release.keystore
           storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
