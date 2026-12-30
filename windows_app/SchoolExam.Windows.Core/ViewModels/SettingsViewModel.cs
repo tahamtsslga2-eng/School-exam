@@ -85,10 +85,23 @@ public partial class SettingsViewModel : ObservableObject
         try
         {
             // v1.3.1: کل فرمان کانکتور را هم می‌پذیرد — توکن خودکار جدا می‌شود
+            // v1.3.2: توکن مخدوش/ناقص همان‌جا رد می‌شود و اصلاً ذخیره نمی‌شود —
+            // توکن خراب بود که cloudflared با «کد ۱» از روی آن خارج می‌شد
             var rawToken = string.IsNullOrWhiteSpace(TunnelTokenBox) ? null : TunnelTokenBox.Trim();
-            var token = TunnelInputParser.ExtractToken(rawToken);
-            if (token is not null && rawToken is not null && token != rawToken)
-                TunnelTokenInfo = "توکن از فرمان کانکتور استخراج شد ✓";
+            string? token = null;
+            if (rawToken is not null)
+            {
+                token = TunnelInputParser.ExtractToken(rawToken) ?? rawToken;
+                var reason = TunnelInputParser.ValidateTokenReason(token);
+                if (reason is not null)
+                {
+                    TunnelTokenInfo = "ذخیره نشد — " + reason;
+                    Message = "توکن معتبر نیست؛ متن کامل فرمان کانکتور را از داشبورد Cloudflare کپی کنید.";
+                    return;
+                }
+                if (token != rawToken)
+                    TunnelTokenInfo = "توکن از فرمان کانکتور استخراج شد ✓";
+            }
             var t = await _api.UpdateTunnelSettingsAsync(
                 token,
                 string.IsNullOrWhiteSpace(TunnelHostBox) ? null : TunnelHostBox.Trim(),
@@ -123,6 +136,23 @@ public partial class SettingsViewModel : ObservableObject
     {
         _tunnel?.Stop();
         TunnelStatus = _tunnel?.StatusText ?? "خاموش";
+    }
+
+    // v1.3.2: باز کردن پوشهٔ گزارش تونل — اگر تونل وصل نشد، گزارش کامل آن‌جا است
+    [RelayCommand]
+    private void OpenTunnelLog()
+    {
+        try
+        {
+            System.IO.Directory.CreateDirectory(TunnelService.LogDirectory);
+            var psi = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = TunnelService.LogDirectory,
+                UseShellExecute = true
+            };
+            System.Diagnostics.Process.Start(psi);
+        }
+        catch { Message = "پوشهٔ گزارش باز نشد: " + TunnelService.LogDirectory; }
     }
 
     [RelayCommand]

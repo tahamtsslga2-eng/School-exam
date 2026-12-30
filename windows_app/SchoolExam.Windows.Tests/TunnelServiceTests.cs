@@ -68,4 +68,37 @@ public class TunnelServiceTests
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => svc.StartSavedAsync());
         Assert.Contains("ذخیره نشده", ex.Message);
     }
+
+    // ===== v1.3.2: نگاشت خطاهای شناخته‌شدهٔ cloudflared به پیام عملی فارسی =====
+    [Fact]
+    public void HandleLine_MapsKnownErrorsToPersianGuidance()
+    {
+        var svc = new TunnelService();
+        svc.HandleLine("Provided Tunnel token is not valid");
+        Assert.Contains("توکن", svc.StatusText);
+        svc.HandleLine("ERR failed to connect to edge");
+        Assert.Contains("Cloudflare", svc.StatusText);
+        svc.HandleLine("error: connection timed out");
+        Assert.Contains("تلاش", svc.StatusText);
+        // خطای ناشناخته — متن اصلی نشان داده می‌شود
+        svc.HandleLine("some unknown error happened");
+        Assert.Contains("خطای تونل", svc.StatusText);
+    }
+
+    [Fact]
+    public void DescribeError_Static_Mapping()
+    {
+        Assert.Contains("توکن", TunnelService.DescribeError("Cannot parse TunnelToken: bad json"));
+        Assert.Contains("Cloudflare", TunnelService.DescribeError("dial tcp 198.41.200.13:7844: connect refused"));
+        Assert.Contains("خطای تونل", TunnelService.DescribeError("random line"));
+    }
+
+    [Fact]
+    public void LogDirectory_IsUnderAppFolder()
+    {
+        Assert.Contains("SchoolExamSystem", TunnelService.LogDirectory);
+        Assert.Contains("logs", TunnelService.LogDirectory);
+        // نوشتن گزارش نباید استثنا بدهد
+        TunnelService.Log("تست گزارش");
+    }
 }

@@ -35,7 +35,7 @@
                 <StackPanel>
                     <TextBlock Text="دسترسی از راه دور — خارج از وای‌فای مدرسه (تونل Cloudflare)" Style="{StaticResource SectionTitle}" />
                     <TextBlock TextWrapping="Wrap" Style="{StaticResource MutedText}"
-                               Text="از نسخهٔ 1.3.0 همهٔ گوشی‌ها (داخل و بیرون مدرسه) از همین تونل وصل می‌شوند — سرور فقط روی خود کامپیوتر می‌شنود و پنل خودش cloudflared را دانلود می‌کند. یک‌بار در سایت Cloudflare تونل بسازید (داشبورد جدید: Networking ← Tunnels ← Create a tunnel؛ داشبورد قدیمی: Zero Trust ← Networks ← Tunnels). برای انتشار، در تب Routes گزینهٔ Add route ← Published application را بزنید (UI قدیمی: Public hostname)، زیردامنه را روی دامنهٔ اضافه‌شده به حساب بسازید و سرویس را روی http://localhost:5000 بگذارید؛ سپس توکن را از فرمان نصب کانکتور کپی کنید (بخش بعد از --token که با eyJ شروع می‌شود) و اینجا بچسبانید و «ذخیره» بزنید. پس از «شروع تونل»، دانش‌آموز با آدرس https پایین از هر جای دنیا وارد می‌شود. کادر توکن، کل فرمان کانکتور را هم می‌پذیرد (بخش eyJ خودکار جدا می‌شود)؛ و اگر فایل SchoolExam.Settings.json کنار برنامه باشد، همین تنظیمات در اولین اجرا خودکار ثبت می‌شوند." />
+                               Text="از نسخهٔ 1.3.0 همهٔ گوشی‌ها (داخل و بیرون مدرسه) از همین تونل وصل می‌شوند — سرور فقط روی خود کامپیوتر می‌شنود و پنل خودش cloudflared را دانلود می‌کند. یک‌بار در سایت Cloudflare تونل بسازید (داشبورد جدید: Networking ← Tunnels ← Create a tunnel؛ داشبورد قدیمی: Zero Trust ← Networks ← Tunnels). برای انتشار، در تب Routes گزینهٔ Add route ← Published application را بزنید (UI قدیمی: Public hostname)، زیردامنه را روی دامنهٔ اضافه‌شده به حساب بسازید و سرویس را روی http://localhost:5000 بگذارید؛ سپس توکن را از فرمان نصب کانکتور کپی کنید (بخش بعد از --token که با eyJ شروع می‌شود) و اینجا بچسبانید و «ذخیره» بزنید. پس از «شروع تونل»، دانش‌آموز با آدرس https پایین از هر جای دنیا وارد می‌شود. کادر توکن، کل فرمان کانکتور را هم می‌پذیرد (بخش eyJ خودکار جدا می‌شود)؛ و اگر فایل SchoolExam.Settings.json کنار برنامه باشد، همین تنظیمات در اولین اجرا خودکار ثبت می‌شوند.&#x0a;از نسخهٔ 1.3.2: توکن ناقص یا مخدوش موقع ذخیره رد می‌شود و دلیلش روشن اعلام می‌شود؛ اگر پروسهٔ تونل به هر دلیلی قطع شود، خودکار (۳ تا ۶۰ ثانیه بعد) دوباره وصل می‌شود و لازم نیست «شروع تونل» را دوباره بزنید؛ گزارش کامل خطا در دکمهٔ «گزارش تونل» ذخیره می‌شود." />
                     <Grid Margin="0,10">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -56,7 +56,8 @@
                         <Button Content="ذخیرهٔ تنظیمات تونل" Command="{Binding SaveTunnelCommand}" MinWidth="150" Margin="0,0,8,0" />
                         <Button Content="شروع تونل" Command="{Binding StartTunnelCommand}" MinWidth="110" Margin="0,0,8,0" />
                         <Button Content="توقف تونل" Command="{Binding StopTunnelCommand}" MinWidth="90" Margin="0,0,8,0" />
-                        <Button Content="کپی آدرس عمومی" Command="{Binding CopyRemoteAddressCommand}" MinWidth="120" />
+                        <Button Content="کپی آدرس عمومی" Command="{Binding CopyRemoteAddressCommand}" MinWidth="120" Margin="0,0,8,0" />
+                        <Button Content="گزارش تونل" Command="{Binding OpenTunnelLogCommand}" MinWidth="90" />
                     </StackPanel>
                     <TextBlock Text="{Binding TunnelStatus}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,8,0,0" />
                     <TextBlock Text="{Binding TunnelTokenInfo}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />

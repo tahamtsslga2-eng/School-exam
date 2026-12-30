@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Panel.Core;
@@ -7,8 +8,9 @@ namespace Panel.Core;
 //   cloudflared.exe service install eyJ…
 //   cloudflared service install --token eyJ…
 //   eyJ… (خود توکن خام)
-// توکن معتبر cloudflared یک قطعه base64url است که با eyJ شروع می‌شود و
-// پس از decode متن JSON آن کلیدهای a (account) و t (tunnel) و s (secret) دارد.
+// v1.3.2: اعتبارسنجی واقعی توکن — decode کامل و JSON معتبر با کلیدهای غیرخالی a/t/s.
+// توکن ناقص/مخدوش (قطع‌شدن انتهای کپی) دیگر عبور نمی‌کند؛ همین توکن‌ها بودند که
+// cloudflared با «کد ۱» از روی آن‌ها خارج می‌شد و کاربر بی‌توضیح می‌ماند.
 public static partial class TunnelInputParser
 {
     [GeneratedRegex(@"eyJ[A-Za-z0-9_\-]{40,}")]
@@ -28,9 +30,18 @@ public static partial class TunnelInputParser
         return null;
     }
 
-    // بررسی ساختاری توکن — بدون تماس با شبکه؛ فقط decode و کلیدهای JSON
-    public static bool LooksLikeTunnelToken(string candidate)
+    // بررسی ساختاری توکن — بدون تماس با شبکه؛ فقط decode و JSON و کلیدهای a/t/s
+    public static bool LooksLikeTunnelToken(string candidate) => ValidateTokenReason(candidate) is null;
+
+    // v1.3.2: null یعنی توکن معتبر؛ در غیر این صورت دلیل فارسیِ نامعتبر بودن
+    public static string? ValidateTokenReason(string? candidate)
     {
+        if (string.IsNullOrWhiteSpace(candidate)) return "توکن تونل خالی است.";
+        candidate = candidate.Trim();
+        if (!candidate.StartsWith("eyJ", StringComparison.Ordinal))
+            return "توکن تونل باید با «eyJ» شروع شود — بخش توکن فرمان کانکتور داشبورد Cloudflare.";
+        if (candidate.Length % 4 == 1)
+            return "توکن تونل ناقص است (کپی ناقص شده) — کل فرمان کانکتور را کامل کپی کنید.";
         try
         {
             var padded = candidate.Replace('-', '+').Replace('_', '/');
@@ -40,9 +51,20 @@ public static partial class TunnelInputParser
                 case 3: padded += "="; break;
             }
             var json = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(padded));
-            return json.Contains("\"a\"") && json.Contains("\"t\"") && json.Contains("\"s\"");
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object)
+                return "توکن تونل معتبر نیست — کل فرمان کانکتور را از داشبورد Cloudflare کپی کنید.";
+            foreach (var key in new[] { "a", "t", "s" })
+            {
+                if (!doc.RootElement.TryGetProperty(key, out var v)
+                    || v.ValueKind != JsonValueKind.String
+                    || string.IsNullOrWhiteSpace(v.GetString()))
+                    return $"توکن تونل ناقص است (بخش «{key}» ندارد) — کل فرمان کانکتور را کامل کپی کنید.";
+            }
+            return null;
         }
-        catch (FormatException) { return false; }
-        catch (ArgumentException) { return false; }
+        catch (FormatException) { return "توکن تونل مخدوش است — کل فرمان کانکتور را کامل کپی کنید."; }
+        catch (JsonException) { return "توکن تونل ناقص یا مخدوش است (انتهای کپی قطع شده) — کل فرمان کانکتور را کامل کپی کنید."; }
+        catch (ArgumentException) { return "توکن تونل مخدوش است — کل فرمان کانکتور را کامل کپی کنید."; }
     }
 }

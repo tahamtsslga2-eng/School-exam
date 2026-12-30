@@ -108,6 +108,27 @@ public partial class App : Application
                 }
                 if (t is not { HasToken: true }) // اگر توکن ذخیره نشده، از پیش‌فرض استفاده می‌شود
                     token = TunnelInputParser.ExtractToken(preset.TunnelToken) ?? preset.TunnelToken?.Trim();
+                else
+                {
+                    // v1.3.2: ترمیم خودکار — توکن ذخیره‌شدهٔ مخدوش (علت اصلی پیام «کد ۱») با
+                    // توکن سالمِ بستهٔ تنظیمات کنار EXE جایگزین می‌شود؛ توکن سالم دست‌نخورده می‌ماند
+                    var storedRaw = await settings.GetRawTunnelTokenAsync();
+                    if (!string.IsNullOrWhiteSpace(storedRaw)
+                        && !TunnelInputParser.LooksLikeTunnelToken(storedRaw.Trim()))
+                    {
+                        var candidate = TunnelInputParser.ExtractToken(preset.TunnelToken) ?? preset.TunnelToken?.Trim();
+                        if (!string.IsNullOrWhiteSpace(candidate)
+                            && TunnelInputParser.LooksLikeTunnelToken(candidate))
+                        {
+                            token = candidate;
+                            TunnelService.Log("توکن ذخیره‌شدهٔ تونل مخدوش بود و از SchoolExam.Settings.json ترمیم شد");
+                        }
+                    }
+                }
+
+                // v1.3.2: هرگز توکن نامعتبر به سرور فرستاده نمی‌شود (سرور هم رد می‌کند)
+                if (token is not null && !TunnelInputParser.LooksLikeTunnelToken(token))
+                    token = null;
 
                 var host = string.IsNullOrWhiteSpace(t.PublicHost) ? preset.TunnelHost?.Trim() : null;
                 var seeded = token is not null || host is not null;
