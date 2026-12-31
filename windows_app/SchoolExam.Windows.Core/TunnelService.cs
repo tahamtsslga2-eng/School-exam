@@ -86,6 +86,15 @@ public class TunnelService : IDisposable
         if (line.Contains("error", StringComparison.OrdinalIgnoreCase)
             || line.Contains("failed", StringComparison.OrdinalIgnoreCase)
             || line.Contains("ERR_", StringComparison.OrdinalIgnoreCase)) return TunnelLineKind.Error;
+        // v1.3.2-hotfix: خطاهای مهلک cloudflared که بدون پیشوند «error/failed» می‌آیند
+        // (مثلاً «Provided Tunnel token is not valid») — وگرنه HandleLine پیام فارسی
+        // راهنما را نشان نمی‌داد و UI روی «خاموش» می‌ماند؛ تست CI هم همین را شکست.
+        if (line.Contains("not valid", StringComparison.OrdinalIgnoreCase)
+            || line.Contains("invalid", StringComparison.OrdinalIgnoreCase)
+            || line.Contains("cannot parse", StringComparison.OrdinalIgnoreCase)
+            || line.Contains("unmarshal", StringComparison.OrdinalIgnoreCase)
+            || line.Contains("timed out", StringComparison.OrdinalIgnoreCase)
+            || line.Contains("timeout", StringComparison.OrdinalIgnoreCase)) return TunnelLineKind.Error;
         return TunnelLineKind.Info;
     }
 
