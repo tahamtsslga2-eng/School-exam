@@ -1,6 +1,6 @@
 // نرمال‌سازی آدرس سرور — خطاهای رایج تایپ کاربر را می‌پوشاند
 // v1.3.0: پیش‌فرض https است (تونل ابری)؛ http محلی فقط با نوشتن صریح
-// «exam.myschool.ir» → «https://exam.myschool.ir» | «http://192.168.1.10» → «http://192.168.1.10:5000»
+// «tahamtsslga.com» → «https://tahamtsslga.com» | «http://192.168.1.10» → «http://192.168.1.10:5000»
 String normalizeServerAddress(String raw) {
   var s = raw.trim();
   if (s.isEmpty) return s;

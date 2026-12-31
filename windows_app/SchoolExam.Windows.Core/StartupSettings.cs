@@ -5,7 +5,7 @@ namespace Panel.Core;
 
 // v1.3.1: بستهٔ تنظیمات از پیش آمادهٔ مدرسه — فایل SchoolExam.Settings.json کنار EXE
 // محتوای نمونه:
-//   { "TunnelHost": "exam.myschool.ir", "TunnelToken": "eyJ…", "TunnelAutoStart": true }
+//   { "TunnelHost": "tahamtsslga.com", "TunnelToken": "eyJ…", "TunnelAutoStart": true }
 // اگر این فایل موجود باشد، در راه‌اندازی پنل فقط کادرهای «خالی» از آن پر می‌شود
 // (تنظیم دستی معلم همیشه مقدم است) و بعد از آن برای تونل هیچ تایپی لازم نیست.
 // در نصاب نسخهٔ مدرسه، این فایل از پیش داخل Setup گذاشته می‌شود.

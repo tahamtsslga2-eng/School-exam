@@ -55,12 +55,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('مثال: exam.myschool.ir — از معلم بپرسید. بدون http و بدون پورت.'),
+            const Text('مثال: tahamtsslga.com — از معلم بپرسید. بدون http و بدون پورت.'),
             const SizedBox(height: 12),
             TextField(
               controller: ctl,
               keyboardType: TextInputType.url,
-              decoration: const InputDecoration(hintText: 'exam.myschool.ir'),
+              decoration: const InputDecoration(hintText: 'tahamtsslga.com'),
             ),
           ],
         ),
